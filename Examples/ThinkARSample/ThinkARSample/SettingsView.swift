@@ -51,13 +51,6 @@ struct SettingsView: View {
                     Text("Right eye").tag(GlassEyes.right)
                 }
             }
-            if has.contains(.screenLighten) {
-                Picker("Light up on wake", selection: setting(settings.screenLighten) { .screenLighten($0) }) {
-                    Text("Off").tag(GlassScreenLighten.off)
-                    Text("Low").tag(GlassScreenLighten.low)
-                    Text("High").tag(GlassScreenLighten.high)
-                }
-            }
             if has.contains(.screenOffTimeout) {
                 Picker(
                     "Screen off after",
@@ -68,13 +61,8 @@ struct SettingsView: View {
                     }
                 }
             }
-            if has.contains(.screenOn) {
-                Toggle("Screen on", isOn: setting(settings.isScreenOn) { .screenOn($0) })
-            }
         } header: {
             Text("Display")
-        } footer: {
-            Text("On an Ultra the glass shows the new level while it is on its AI screen, whether you opened it from this app (AI Screen, Open) or on the glass. On any other screen the level changes and nothing is shown.")
         }
     }
 
@@ -82,34 +70,15 @@ struct SettingsView: View {
     private func sound(_ settings: GlassSettings, _ has: Set<GlassCapability>) -> some View {
         Section("Sound") {
             LevelSlider(title: "Volume", level: settings.volume) { send(.volume($0)) }
-            if has.contains(.touchSounds), let touchSounds = settings.touchSounds {
-                Toggle("Touch sounds", isOn: setting(touchSounds) { .touchSounds($0) })
-                if let level = settings.touchSoundsVolumeLevel {
-                    Stepper(
-                        "Touch sound level \(level)",
-                        value: setting(level) { .touchSoundsVolume(level: $0) },
-                        in: GlassSettings.touchSoundsVolumeLevels
-                    )
-                    .disabled(!touchSounds)
-                }
-            }
         }
     }
 
     @ViewBuilder
     private func notifications(_ settings: GlassSettings, _ has: Set<GlassCapability>) -> some View {
-        if has.contains(.doNotDisturb) || has.contains(.incomingCallRelay) || has.contains(.notificationRelay) {
+        if has.contains(.notificationRelay) {
             Section("Notifications") {
-                if has.contains(.doNotDisturb) {
-                    Toggle("Do not disturb", isOn: setting(settings.doNotDisturb) { .doNotDisturb($0) })
-                }
-                if has.contains(.incomingCallRelay) {
-                    Toggle("Incoming calls", isOn: setting(settings.incomingCallRelay) { .incomingCallRelay($0) })
-                }
-                if has.contains(.notificationRelay) {
-                    Toggle("Text messages", isOn: setting(settings.smsRelay) { .smsRelay($0) })
-                    Toggle("App notifications", isOn: setting(settings.appNotificationRelay) { .appNotificationRelay($0) })
-                }
+                Toggle("Text messages", isOn: setting(settings.smsRelay) { .smsRelay($0) })
+                Toggle("App notifications", isOn: setting(settings.appNotificationRelay) { .appNotificationRelay($0) })
             }
         }
     }
@@ -117,8 +86,6 @@ struct SettingsView: View {
     @ViewBuilder
     private func power(_ settings: GlassSettings, _ has: Set<GlassCapability>) -> some View {
         let toggles = [
-            SwitchRow(id: .smartPowerSaving, title: "Smart power saving", isOn: settings.smartPowerSaving) { .smartPowerSaving($0) },
-            SwitchRow(id: .lowBatteryMode, title: "Low battery mode", isOn: settings.lowBatteryMode) { .lowBatteryMode($0) },
             SwitchRow(id: .raiseToWake, title: "Raise to wake", isOn: settings.raiseToWake) { .raiseToWake($0) },
             SwitchRow(id: .headDownSleep, title: "Sleep when looking down", isOn: settings.headDownSleep) { .headDownSleep($0) },
             SwitchRow(id: .brightenOnWear, title: "Brighten when worn", isOn: settings.brightenOnWear) { .brightenOnWear($0) },

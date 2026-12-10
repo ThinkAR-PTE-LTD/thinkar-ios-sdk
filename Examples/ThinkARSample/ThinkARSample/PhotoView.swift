@@ -2,7 +2,7 @@ import SwiftUI
 import ThinkARKit
 import UIKit
 
-/// Take a photo with the glass camera (Ultra-class glasses), and on a glass
+/// Take a photo with the glass camera, and on a glass
 /// with ``GlassCapability/camera``, record videos and save photos on the glass.
 struct PhotoView: View {
     /// The glass has ``GlassCapability/camera``.

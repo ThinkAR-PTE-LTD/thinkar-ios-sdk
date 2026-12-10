@@ -7,58 +7,42 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		04D845FE5E26AEF0F635CCC5 /* FirmwareUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0626558F26B44E920016B942 /* FirmwareUpdater.swift */; };
 		06F5A9FAB87425C340236C53 /* ThinkARKit in Frameworks */ = {isa = PBXBuildFile; productRef = 33A6695FB6AA147E3017C71B /* ThinkARKit */; };
-		120ED5908A53B089F2A0A5A3 /* AlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA08F733E8B49334DB4A934 /* AlbumView.swift */; };
 		1C0CAD0ED5A45EE13CBE70F4 /* CallStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18AB6E1AFDFD6148AD0804A8 /* CallStatus.swift */; };
 		1D528C959C6C7B8457D0F25C /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A37191CD4FDE3FA5722E4 /* LogView.swift */; };
 		230134C4F5C99538DCAEC9C9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357C428AC62957D3EBDA2D37 /* SettingsView.swift */; };
-		4187675F59F2B758ACF4ED7C /* GlassControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97252B8C353F5B686C2122F0 /* GlassControlsView.swift */; };
 		514D11D41D0409776DCEF79A /* ThinkARSampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA370C24F0C1349BF913A487 /* ThinkARSampleApp.swift */; };
 		5FA8B6113AE1573780F139D5 /* LiveStreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3BC55B16A819CDB2C2C232C /* LiveStreamView.swift */; };
 		613275280F79664C30F56187 /* LinkStateLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913D79211B2B549D6F4FFD22 /* LinkStateLabel.swift */; };
 		740FB97A79D363677F946CD7 /* LogBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4039F158E6A696CDADB90BE6 /* LogBook.swift */; };
 		786EF01C824F287313B1EC7F /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 854E1BC1D4C87C84024CC6F5 /* CanvasView.swift */; };
 		86C03D841A9D0682CFA33003 /* DisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2419FA5DD2170F7D2772C757 /* DisplayView.swift */; };
-		8C76FDAAC07BEAC6EACA9DB5 /* AIScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17EE8FF68E050790950B1FD6 /* AIScreenView.swift */; };
-		A0233A40CB2FF5FF9C1BD6B8 /* ScreenCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC7A39B547D21537AB77ACC4 /* ScreenCaptureView.swift */; };
 		A238BB9F35587ADF980B6491 /* PhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5F8C15172F45954F5E5A94 /* PhotoView.swift */; };
 		ABF2D3B73B3A1D3F7719CC6F /* GlassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0E710D29C73C0823F53A6 /* GlassView.swift */; };
 		B01B85C17BD03DBBDC069029 /* ConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A68E0BD588652A8016FEEAE /* ConnectView.swift */; };
 		B06C1A3AFF5F3404CD27FCA8 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38991C6DA9E085EBD685B7F /* RootView.swift */; };
-		B7179CE4AF199E8EFFDEE855 /* MicrophoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BFBE17B9462F3D8B567CC79 /* MicrophoneView.swift */; };
-		D9E7D33FA8CF49DF332F888A /* TeleprompterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E69F728622B200E1E971E61D /* TeleprompterView.swift */; };
 		E6FDB82EA86F748B7C906040 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 743DC9C7147BFED200C8BF6F /* Theme.swift */; };
-		F296906EBCA57B3CF625957D /* FirmwareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0A9EC1EA1DE024D228BE02 /* FirmwareView.swift */; };
 		FD631122811FB1E910A25034 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11B739C15B5103EBD0F5B338 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0626558F26B44E920016B942 /* FirmwareUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirmwareUpdater.swift; sourceTree = "<group>"; };
 		11B739C15B5103EBD0F5B338 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		17EE8FF68E050790950B1FD6 /* AIScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIScreenView.swift; sourceTree = "<group>"; };
 		18AB6E1AFDFD6148AD0804A8 /* CallStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallStatus.swift; sourceTree = "<group>"; };
 		2419FA5DD2170F7D2772C757 /* DisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayView.swift; sourceTree = "<group>"; };
 		2A68E0BD588652A8016FEEAE /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
 		357C428AC62957D3EBDA2D37 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		4039F158E6A696CDADB90BE6 /* LogBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogBook.swift; sourceTree = "<group>"; };
-		5BFBE17B9462F3D8B567CC79 /* MicrophoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneView.swift; sourceTree = "<group>"; };
-		5E0A9EC1EA1DE024D228BE02 /* FirmwareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirmwareView.swift; sourceTree = "<group>"; };
 		60DC66A2F26CEA3539FC6C08 /* ThinkARSample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ThinkARSample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		743DC9C7147BFED200C8BF6F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		854E1BC1D4C87C84024CC6F5 /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
 		8D5F8C15172F45954F5E5A94 /* PhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoView.swift; sourceTree = "<group>"; };
 		913D79211B2B549D6F4FFD22 /* LinkStateLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkStateLabel.swift; sourceTree = "<group>"; };
-		97252B8C353F5B686C2122F0 /* GlassControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassControlsView.swift; sourceTree = "<group>"; };
 		AA370C24F0C1349BF913A487 /* ThinkARSampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkARSampleApp.swift; sourceTree = "<group>"; };
 		AA7A37191CD4FDE3FA5722E4 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
 		B8FB5CF4138FA6622B56C4C0 /* ios-sdk */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ThinkARKit; path = "../.."; sourceTree = SOURCE_ROOT; };
 		D0D0E710D29C73C0823F53A6 /* GlassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassView.swift; sourceTree = "<group>"; };
-		DC7A39B547D21537AB77ACC4 /* ScreenCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureView.swift; sourceTree = "<group>"; };
 		E38991C6DA9E085EBD685B7F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E3BC55B16A819CDB2C2C232C /* LiveStreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveStreamView.swift; sourceTree = "<group>"; };
-		E69F728622B200E1E971E61D /* TeleprompterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeleprompterView.swift; sourceTree = "<group>"; };
-		EEA08F733E8B49334DB4A934 /* AlbumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,27 +69,19 @@
 		6D1E778219A93E086298EE21 /* ThinkARSample */ = {
 			isa = PBXGroup;
 			children = (
-				17EE8FF68E050790950B1FD6 /* AIScreenView.swift */,
-				EEA08F733E8B49334DB4A934 /* AlbumView.swift */,
 				11B739C15B5103EBD0F5B338 /* Assets.xcassets */,
 				18AB6E1AFDFD6148AD0804A8 /* CallStatus.swift */,
 				854E1BC1D4C87C84024CC6F5 /* CanvasView.swift */,
 				2A68E0BD588652A8016FEEAE /* ConnectView.swift */,
 				2419FA5DD2170F7D2772C757 /* DisplayView.swift */,
-				0626558F26B44E920016B942 /* FirmwareUpdater.swift */,
-				5E0A9EC1EA1DE024D228BE02 /* FirmwareView.swift */,
-				97252B8C353F5B686C2122F0 /* GlassControlsView.swift */,
 				D0D0E710D29C73C0823F53A6 /* GlassView.swift */,
 				913D79211B2B549D6F4FFD22 /* LinkStateLabel.swift */,
 				E3BC55B16A819CDB2C2C232C /* LiveStreamView.swift */,
 				4039F158E6A696CDADB90BE6 /* LogBook.swift */,
 				AA7A37191CD4FDE3FA5722E4 /* LogView.swift */,
-				5BFBE17B9462F3D8B567CC79 /* MicrophoneView.swift */,
 				8D5F8C15172F45954F5E5A94 /* PhotoView.swift */,
 				E38991C6DA9E085EBD685B7F /* RootView.swift */,
-				DC7A39B547D21537AB77ACC4 /* ScreenCaptureView.swift */,
 				357C428AC62957D3EBDA2D37 /* SettingsView.swift */,
-				E69F728622B200E1E971E61D /* TeleprompterView.swift */,
 				743DC9C7147BFED200C8BF6F /* Theme.swift */,
 				AA370C24F0C1349BF913A487 /* ThinkARSampleApp.swift */,
 			);
@@ -203,26 +179,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8C76FDAAC07BEAC6EACA9DB5 /* AIScreenView.swift in Sources */,
-				120ED5908A53B089F2A0A5A3 /* AlbumView.swift in Sources */,
 				1C0CAD0ED5A45EE13CBE70F4 /* CallStatus.swift in Sources */,
 				786EF01C824F287313B1EC7F /* CanvasView.swift in Sources */,
 				B01B85C17BD03DBBDC069029 /* ConnectView.swift in Sources */,
 				86C03D841A9D0682CFA33003 /* DisplayView.swift in Sources */,
-				04D845FE5E26AEF0F635CCC5 /* FirmwareUpdater.swift in Sources */,
-				F296906EBCA57B3CF625957D /* FirmwareView.swift in Sources */,
-				4187675F59F2B758ACF4ED7C /* GlassControlsView.swift in Sources */,
 				ABF2D3B73B3A1D3F7719CC6F /* GlassView.swift in Sources */,
 				613275280F79664C30F56187 /* LinkStateLabel.swift in Sources */,
 				5FA8B6113AE1573780F139D5 /* LiveStreamView.swift in Sources */,
 				740FB97A79D363677F946CD7 /* LogBook.swift in Sources */,
 				1D528C959C6C7B8457D0F25C /* LogView.swift in Sources */,
-				B7179CE4AF199E8EFFDEE855 /* MicrophoneView.swift in Sources */,
 				A238BB9F35587ADF980B6491 /* PhotoView.swift in Sources */,
 				B06C1A3AFF5F3404CD27FCA8 /* RootView.swift in Sources */,
-				A0233A40CB2FF5FF9C1BD6B8 /* ScreenCaptureView.swift in Sources */,
 				230134C4F5C99538DCAEC9C9 /* SettingsView.swift in Sources */,
-				D9E7D33FA8CF49DF332F888A /* TeleprompterView.swift in Sources */,
 				E6FDB82EA86F748B7C906040 /* Theme.swift in Sources */,
 				514D11D41D0409776DCEF79A /* ThinkARSampleApp.swift in Sources */,
 			);
@@ -361,8 +329,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "ThinkARKit Sample";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "The app talks to your ThinkAR glasses over Bluetooth.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The app listens through your glasses' microphone when you turn it on.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The teleprompter follows your voice to scroll the script.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The app can listen through your glasses' microphone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The app can turn what you say into text.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -390,8 +358,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "ThinkARKit Sample";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "The app talks to your ThinkAR glasses over Bluetooth.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The app listens through your glasses' microphone when you turn it on.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The teleprompter follows your voice to scroll the script.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The app can listen through your glasses' microphone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The app can turn what you say into text.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (

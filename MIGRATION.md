@@ -13,11 +13,15 @@ keep their glass code in one or two classes, so the change is small and local.
 the firmware download) is gone from the SDK: build it on your own backend with ThinkARKit's
 device calls (the "No server code: bring your own backend" article in the ThinkARKit docs).
 
+2.0 supports the AI Ultra glasses. Its features are connecting and the link state, the
+battery and settings, canvas drawing, pictures on the display, photos, the camera and live video. Some
+1.x features are not in 2.0 yet; Step 3 lists them.
+
 The 1.x versions stay in their repository, unchanged, so your current builds keep working
 until you switch; they get no fixes.
 
 The path: steps 1 to 5 below, then the tables to replace each 1.x call. The last section
-shows the five most common flows before and after.
+shows the three most common flows before and after.
 
 ## Step 1: Change the package
 
@@ -33,9 +37,7 @@ In Xcode: select the project, Package Dependencies, remove `thinkar-agent-spm`, 
 Add Package Dependencies with the new address and version 2.0.0. Add the `ThinkARKit`
 product to the app target and change every `import ThinkARAgentSPM` to `import ThinkARKit`.
 
-Check the app's `Info.plist` has `NSBluetoothAlwaysUsageDescription`, plus
-`NSMicrophoneUsageDescription` if it uses the glass microphone or the teleprompter's voice
-follow, and `NSSpeechRecognitionUsageDescription` for voice follow.
+Check the app's `Info.plist` has `NSBluetoothAlwaysUsageDescription`.
 
 ## Step 2: Remove the vendor imports
 
@@ -52,8 +54,7 @@ follow, and `NSSpeechRecognitionUsageDescription` for voice follow.
 | `glassDevice.state` | `GlassClient.shared.state.link` |
 | `glassDevice.model` | `glass.model` (a `GlassModel`) |
 | `ThinkARGlassProductLineResolver.productLineForConnectedDevice()` | `GlassClient.shared.state.glass?.productLine` |
-| `ThinkARGlassProductLineResolver.resolvedProductLine(...)`, `.isLens(...)` | `glass.productLine == .v1` |
-| product line `.aiLens` / `.aiUltra` | `GlassProductLine.v1` / `.v2` |
+| product line `.aiUltra` | `GlassProductLine.v2` |
 | `XRGlass`, `XRAIService`, `XRCameraService` and the other `XR*` services | the ThinkARKit call for the feature (tables below) |
 
 ## Step 3: Delete what 2.0 removed
@@ -63,25 +64,42 @@ backend:
 
 | Removed | Use instead |
 | --- | --- |
-| AI agent: `AIAgentManager`, `AIAgentService`, `AIAgentProtocol`, `WebRTCAgentService`, `LensAgentConnectivity`, `LensAgentSessionCoordinator`, `LensGlassAgentHardwareMuteBridge`, `AIConfig`, the manager's `setAgentSessionActive(_:)` | Your own server: stream `GlassClient.microphone()` to it, show its answers with `GlassClient.teleprompter`, send `GlassClient.takePhoto()` when it asks (the "bring your own backend" article). |
+| AI agent: `AIAgentManager`, `AIAgentService`, `AIAgentProtocol`, `WebRTCAgentService`, `LensAgentConnectivity`, `LensAgentSessionCoordinator`, `LensGlassAgentHardwareMuteBridge`, `AIConfig`, the manager's `setAgentSessionActive(_:)` | Your own server: send `GlassClient.takePhoto()` to it and show its answers with `GlassClient.canvas` (the "bring your own backend" article). |
 | `DeviceToolHandler` tools: AI photo, brightness, volume, battery | `GlassClient.takePhoto()`, `GlassClient.set(_:)` and `state.battery`. |
-| `DeviceToolHandler` video recording and Health buttons | No 2.0 API. Video and health data are not in 2.0. |
+| `DeviceToolHandler` video recording | `GlassClient.camera.startVideo()`. |
+| `DeviceToolHandler` Health buttons | No 2.0 API. Health data is not in 2.0. |
 | Translation: `TranslationService`, `ThinkARLensSimultaneousGlassEntryNotifier`, `ThinkARLensDialogueTranslationGlassEntryNotifier`, `ThinkARGlassesTranslateLanguageMap` | Your own server, the same way as the AI agent. |
-| Firmware download: `FirmwareUpdateManager`, `FirmwareDownloadManager`, `FirmwareAPIService` | Download the file from your server, then `GlassClient.updateFirmware(_:progress:)` (flow 5 below). |
+| Firmware download: `FirmwareUpdateManager`, `FirmwareDownloadManager`, `FirmwareAPIService` | No 2.0 API. |
 | Wi-Fi setup, live streaming (`ThinkARUltraGlassWifiService`, `LiveStreaming`) | `GlassClient.liveStream`: `checkNetwork(_:)`, `start(on:)`, `stop()`, `statuses`, `show(text:)`, and `GlassLiveStreamView` for the picture. |
-| Album sync (`ThinkARGlassAlbumSyncService`, `AlbumSync`) | `GlassClient.album`: `counts()` and `copyToPhone(into:over:onCopied:progress:)`. The glass deletes each file it sends. |
 | `DebugLogManager` | `ThinkAROptions.logger` (`ThinkAR.configure(_:)`). |
-| `BluetoothAudioDeviceManager`, `ThinkARGlassAudioSessionManager`, `SharedMicCaptureService`, `KeychainHelper`, `EasyNet`, `XRBluetoothExports`, `XRAudioStreamDispatcher`, `MBFFmpeg` | Internals that leaked; no replacement. The glass microphone is `GlassClient.microphone()`. |
+| `BluetoothAudioDeviceManager`, `ThinkARGlassAudioSessionManager`, `SharedMicCaptureService`, `KeychainHelper`, `EasyNet`, `XRBluetoothExports`, `XRAudioStreamDispatcher`, `MBFFmpeg` | Internals that leaked; no replacement. |
 | Manager: `setupBatteryListener`, `removeBatteryListener`, `pauseBatteryChecks`, `resumeBatteryChecks`, `clearBatteryInfoCache` | Nothing to manage: `GlassClient.shared.states` carries the battery. |
-| Manager: `getDeviceCurrentLanguage`, `getDeviceModelCode` | The app owns the language (`set(.language(id:))`); `state.glass?.model`. |
+| Manager: `getDeviceModelCode` | `state.glass?.model`. |
 | Manager: `preferScanBasedAutoConnect`, `macConnectDelay`, `setAutoReconnect(enabled:)`, `autoReconnectEnabled`, `maxReconnectAttempts`, `glassScanMode`, `getDeviceToken(for:)`, `refreshDeviceToken`, `isDeviceStillPaired`, `cleanupOldDevices`, `cleanupUnpairedDevices`, `reconnectWithFallback`, `seedPeripheralTelemetryAfterConnect`, `suppressPhoneVolumeMirrorFromGlassTelemetry` | Nothing: ThinkARKit finds every ThinkAR glass, reconnects on its own and keeps the tokens in its token store. |
 | `monocularModeFromScreenLightenSDKValue`, `screenLightenSyncValue`, `clearMonocularModeCache` | `state.settings?.eyes`. |
 | `ThinkARGlassScanModeResolver`, `ThinkARGlassProductLineResolver`, `ThinkARGlassUltraModel` | `DiscoveredGlass.model`, `ConnectedGlass.productLine`, `GlassModel`. |
-| `DeviceLogDownloader.makeLogSavePath` | ThinkARKit picks the file and returns it. |
-| `ultra_*` teleprompter transfer calls (`ultra_syncText`, `ultra_syncContent`, `ultra_syncContentRequest`, ...), `ultra_addTeleprompter*Listener` | `GlassClient.shared.teleprompter.load(_:)`: ThinkARKit runs the Ultra transfer. Events arrive on `teleprompter.events`. `ultra_fetchDisplayArea` is `teleprompter.screenSize()`. |
 | `lens_fontIndex(fromAIDesktopFontSize:)`, `signalGlassOpenTeleprompterFromAIAgent`, `ThinkARTeleprompterAgentOpenDefaults` | AI agent only; removed with it. |
-| `ThinkARGlassTeleprompterPager.loadAsciiWidthTables(from:)`, `loadDefaultAsciiWidthTables()` | `TeleprompterPages.latinWidths(_:)`. |
-| `GlassControlAction.title`, `.isTouchBar` | Label the gesture in your app. |
+
+### Not in 2.0 yet
+
+These have no public call in 2.0 on either platform; a later 2.x release adds them. Keep the
+1.x package for the 1.x ones until then:
+
+- The teleprompter, navigation, contacts and the AI screen (1.x: `ThinkARGlassTeleprompter`,
+  its `lens_*` and `ultra_*` calls and listeners, `ThinkARTeleprompterFontMetrics`,
+  `ThinkARGlassTeleprompterPager`, `String.thinkAR_filterCharactersForTeleprompter()`).
+- Glass controls and gestures (1.x: `isGlassControlReady`,
+  `sendGlassControlAction(_:completion:)`, `GlassControlAction`).
+- The glass microphone, screenshots and the album (1.x: `ThinkARGlassAlbumSyncService`,
+  `AlbumSync`).
+- Firmware updates and device logs (1.x: `updateFirmware`, `downgradeFirmware`,
+  `cancelFirmwareUpdate`, `getFirmwareUpdateState`, `FirmwareUpdateState`,
+  `DeviceLogDownloader`).
+- The do not disturb, language, screen on, incoming call, power saving and touch sound
+  settings (1.x: `getCurrentScreenControl`, `setScreenControl`, `getCurrentDoNotDisturb`,
+  `setDoNotDisturb`, `syncAppLanguage(_:)`, `getDeviceCurrentLanguage`).
+- Closing a picture on the display from the app: on the AI Ultra the wearer closes it.
+- A filled box on the canvas (1.x `drawCanvasBox`'s fill): `drawBox` draws an outline.
 
 ## Step 4: Replace each 1.x call
 
@@ -100,11 +118,6 @@ change it; `GlassClient` calls are on `GlassClient.shared`.
 | `StoredDeviceInfo` | `StoredGlass` |
 | `ThinkARGlassProductLine` | `GlassProductLine` |
 | `ThinkARGlassManager.MonocularMode` | `GlassEyes` |
-| `FirmwareUpdateState` | `FirmwareUpdateProgress` |
-| `ThinkARGlassManager.GlassControlAction` | `GlassControlAction` |
-| `ThinkARTeleprompterFontMetrics` | `TeleprompterFont` |
-| `ThinkARGlassTeleprompterPager` | `TeleprompterPages` |
-| `String.thinkAR_filterCharactersForTeleprompter()` | `TeleprompterPages.displayable(_:)` |
 | `initialize()` | nothing |
 | `reset()` | `disconnect()` |
 | `startScan(mode:)`, `stopScan()`, `isDiscoveryActive` | `scan()` (stop by leaving the loop), `state.isScanning` |
@@ -122,25 +135,12 @@ change it; `GlassClient` calls are on `GlassClient.shared`.
 | `getCurrentBrightness`, `setBrightness` | `state.settings?.brightness`, `set(.brightness(_:))` |
 | `getCurrentAutoBrightness`, `setAutoBrightness` | `state.settings?.isAutoBrightness`, `set(.autoBrightness(_:))` |
 | `getCurrentVolume`, `setVolume` | `state.settings?.volume`, `set(.volume(_:))` |
-| `getCurrentScreenControl`, `setScreenControl` | `state.settings?.isScreenOn`, `set(.screenOn(_:))` |
 | `getScreenTimeout`, `setScreenTimeout`, `screenTimeoutOptions`, `screenTimeoutLabel` | `state.settings?.screenOffTimeoutSeconds`, `set(.screenOffTimeout(seconds:))` (format the label in your app) |
-| `getCurrentDoNotDisturb`, `setDoNotDisturb` | `state.settings?.doNotDisturb`, `set(.doNotDisturb(_:))` |
 | `getCurrentMonocularMode`, `setMonocularMode`, `setBothEyesOn`, `setLeftEyeOnly`, `setRightEyeOnly` | `state.settings?.eyes`, `set(.eyes(_:))` |
-| `syncAppLanguage(_:)` | `set(.language(id:))` |
-| `requestBrightnessInfo()`, `requestVolumeInfo()`, `requestScreenControlInfo()`, `requestDoNotDisturbInfo()`, `requestMonocularModeInfo()`, `requestDeviceSettingsInfo()` | `refresh()` |
+| `requestBrightnessInfo()`, `requestVolumeInfo()`, `requestMonocularModeInfo()`, `requestDeviceSettingsInfo()` | `refresh()` |
 | `getDeviceVersion(completion:)` | `state.glass?.firmwareVersion` |
-| `updateFirmware(firmwareFilePath:forced:completion:)`, `downgradeFirmware` | `updateFirmware(_:progress:)` with `FirmwareUpdate` |
-| `cancelFirmwareUpdate(completion:)` | cancel the task that awaits `updateFirmware` |
-| `getFirmwareUpdateState()` | the `progress` closure |
-| `isGlassControlReady`, `sendGlassControlAction(_:completion:)` | `state.link.isUsable`, `perform(_:)` |
-| `enterCanvasMode`, `exitCanvasMode`, `clearCanvas`, `drawCanvasText`, `drawCanvasLine`, `drawCanvasBox` | `canvas.enter()`, `.exit()`, `.clear(...)`, `.drawText(...)`, `.drawLine(...)`, `.drawBox(...)` |
+| `enterCanvasMode`, `exitCanvasMode`, `clearCanvas`, `drawCanvasText`, `drawCanvasLine`, `drawCanvasBox` | `canvas.enter()`, `.exit()`, `.clear()`, `.drawText(_:x:y:)`, `.drawLine(...)`, `.drawBox(...)` |
 | `canvasSize`, `isCanvasReady`, `canvasModeSupportedForConnectedGlass` | `GlassCanvas.width`/`.height`, `canvas.isAvailable` |
-| `DeviceLogDownloader.shared.downloadDeviceLogs(...)`, `cancelDeviceLogDownload` | `downloadLogs(_:progress:)`, cancel its task |
-| `ThinkARGlassTeleprompter.lens_requestScreenSize`, `lens_requestFontList`, `lens_requestCurrentFont`, `lens_syncFont` | `teleprompter.screenSize()`, `.fonts()`, `.currentFont()`, `.setFont(index:)` |
-| `lens_sendText(_:pageIndex:totalPages:)` | `teleprompter.showPage(_:index:of:)`, or the whole session with `teleprompter.startPages(_:size:autoTurn:)` |
-| `lens_startSpeech`, `lens_stopSpeech`, `lens_requestSpeechTime` | `teleprompter.start()`, `.stop()`, `.speechTime()` |
-| `lens_addFlipListener`, `lens_addStartSpeechListener`, `lens_addStopSpeechListener` | `teleprompter.events` (`.pageFlip`, `.openedOnGlass`, `.closedOnGlass`) |
-| `ThinkARGlassTeleprompter.currentRoute()` | `state.glass?.productLine` |
 
 The delegate goes away: read `GlassClient.shared.state` for the latest value, loop over
 `GlassClient.shared.states` to follow changes, or use `ObservableGlass` in SwiftUI. Calls
@@ -160,22 +160,18 @@ flows your app uses on a glass, and read the next section: some things answer di
 | Errors | `GlassError` with `code` and `message` | `ThinkARError` with a typed `ThinkARErrorCode`, shared with Android and React Native. |
 | Reconnect and scan | Tuned by the app | Automatic; every ThinkAR glass is found. `state.link` is `.retrying` while it reconnects. |
 | Device tokens | Passed in and returned by the app | Kept by the token store (`ThinkAROptions`). |
-| Firmware flash | No battery check | Refused below 50% battery unless the glass is charging. |
-| Firmware success | Once the file was sent | Once the glass is seen restarting and coming back. A glass not seen coming back (ThinkARKit gave up reconnecting, Bluetooth went off, or about two and a half minutes passed) throws `GLASS_FIRMWARE_INSTALL_FAILED` (or `BLUETOOTH_DISABLED`, `GLASS_REQUIRES_BLUETOOTH_RESET`). The update may still apply on its next restart: reconnect and read the version. |
-| Firmware downgrade | `forced:` forced it | The glass decides. |
-| Sign-out | `clearAllStoredDevices()` cleared the list | `clearLocalData()` forgets every glass, token and held script. |
-| Glass control actions | V1 only | V1 and Ultra (`perform(_:)`). |
-| Device log progress | Bytes | A fraction from 0 to 1; `logTypes` became `GlassLogKind`. |
+| Sign-out | `clearAllStoredDevices()` cleared the list | `clearLocalData()` forgets every glass and token. |
 | Product line (V1 or V2) | From the model name | From what the glass reports. |
 
 ## New in 2.0
 
-- `GlassClient.takePhoto()` takes a photo outside an AI session (Ultra-class glasses).
+- `GlassClient.takePhoto()` takes a photo outside an AI session.
+- `GlassClient.display` shows a picture on the glass, and `GlassClient.camera` starts a video
+  and saves a photo on the glass.
 - `ObservableGlass` for SwiftUI, and one `GlassState` stream for everything the glass reports.
-- `GlassClient.microphone()`: the glass microphone as a stream of PCM.
 - `ThinkAR.configure(_:)`: a logger, your own token store, an ownership check.
 
-## Before and after: the five most common flows
+## Before and after: the three most common flows
 
 ### 1. Scan and connect
 
@@ -269,73 +265,3 @@ do {
     showError(error)
 }
 ```
-
-### 4. V1 teleprompter pages
-
-Before:
-
-```swift
-ThinkARGlassTeleprompter.lens_requestScreenSize { size in
-    ThinkARGlassTeleprompter.lens_requestFontList { fonts in
-        guard let size, let record = fonts.first,
-              let font = ThinkARTeleprompterFontMetrics(glyphMetricsData: record),
-              let widths = try? ThinkARGlassTeleprompterPager.loadDefaultAsciiWidthTables()[1] else { return }
-        let pages = ThinkARGlassTeleprompterPager.splitPages(text: script, font: font, displaySize: size, asciiWidths: widths)
-        ThinkARGlassTeleprompter.lens_startSpeech { _ in
-            ThinkARGlassTeleprompter.lens_sendText(pages[0], pageIndex: 0, totalPages: pages.count)
-        }
-    }
-}
-ThinkARGlassTeleprompter.lens_addFlipListener(tag: "pages") { direction in
-    // 1 next, 0 previous
-}
-```
-
-After:
-
-```swift
-// Sets the page font, lays the script out for the glass, shows page 1,
-// starts, and turns the pages the wearer taps for.
-let run = try await GlassClient.shared.teleprompter.startPages(script, size: .medium)
-
-for await state in run.states {
-    // .showing(page:of:), then .ended
-}
-// Later: try await run.flip(.next), or try await run.stop()
-```
-
-The pieces it is made of (`screenSize()`, `fonts()`, `TeleprompterPages.split`, `start()`,
-`showPage(_:index:of:)` and the `.pageFlip` events) stay public for an app that lays pages out
-its own way.
-
-On an Ultra, `try await teleprompter.load(TeleprompterScript(text: script))` is all: the
-wearer opens the teleprompter on the glass.
-
-### 5. Firmware from a file
-
-Before:
-
-```swift
-manager.updateFirmware(firmwareFilePath: path) { ok, message in
-    ok ? showDone() : showError(message)
-}
-```
-
-After:
-
-```swift
-var update = try FirmwareUpdate.file(at: URL(fileURLWithPath: path))
-update.targetVersion = release.version   // when you know it
-do {
-    try await GlassClient.shared.updateFirmware(update) { step in
-        print(step.phase, step.fraction ?? 0)
-    }
-    showDone()
-} catch {
-    showError(error)   // GLASS_FIRMWARE_INSTALL_FAILED: not confirmed, reconnect to check
-}
-```
-
-With the release's own size and SHA-256 from your server, use
-`FirmwareUpdate(fileURL:expectedSHA256:expectedSize:targetVersion:)` instead of
-`file(at:)`, so a damaged download is refused before it reaches the glass.

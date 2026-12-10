@@ -1,7 +1,7 @@
 # ThinkARSample
 
-A small SwiftUI app on ThinkARKit's public API: scan and connect, the link state, battery
-and settings, the teleprompter, the microphone, photos and firmware updates. It uses the
+A small SwiftUI app on ThinkARKit's public API, for the AI Ultra: scan and connect, the link
+state and battery, settings, canvas drawing, a picture on the glass, photos and videos, and live video. It uses the
 ThinkARKit in this repository at this tag, the same binary your app gets.
 
 ## Run it

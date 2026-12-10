@@ -3,18 +3,17 @@ import SwiftUI
 import ThinkARKit
 import UIKit
 
-/// Show a photo from the library on the glass display. A V1 goes back to its
-/// menu with a button; an Ultra keeps the picture until the wearer
-/// double-taps, and the next one waits until the app is told it closed.
+/// Show a photo from the library on the glass display. The glass keeps the
+/// picture until the wearer double-taps, and the next one waits until the app
+/// is told it closed.
 /// ThinkARKit says whether a picture may still show, so this screen reads it
 /// rather than keeping its own flag.
 struct DisplayView: View {
-    let productLine: GlassProductLine?
     @Environment(ObservableGlass.self) private var glass
     @State private var item: PhotosPickerItem?
     @State private var photo: UIImage?
     @State private var call = CallStatus()
-    /// An Ultra picture may still show (ThinkARKit's answer), so the next one waits.
+    /// A picture may still show (ThinkARKit's answer), so the next one waits.
     @State private var waitingForClose = false
     /// The wearer closed the last picture, so the next one shows.
     @State private var ready = false
@@ -44,9 +43,7 @@ struct DisplayView: View {
                     }
                     .disabled(call.isRunning || waitingForClose)
                 } footer: {
-                    Text(productLine == .v2
-                        ? "ThinkARKit shrinks the photo to fit 640 x 480 in 256 greys. The glass shows it at half brightness, black as see-through. A big photo takes a while."
-                        : "ThinkARKit fits the photo to the display in 16 greys. Black shows as see-through, and a detailed photo takes a few seconds.")
+                    Text("ThinkARKit shrinks the photo to fit 640 x 480 in 256 greys. The glass shows it at half brightness, black as see-through. A big photo takes a while.")
                 }
             }
             if closesByWearer {
@@ -66,13 +63,6 @@ struct DisplayView: View {
                     }
                 } else if ready {
                     Section { Text("Ready: the next photo will show.").foregroundStyle(.secondary) }
-                }
-            } else {
-                Section {
-                    Button("Back to menu") {
-                        Task { await call.run { try await glass.client.display.close() } }
-                    }
-                    .disabled(call.isRunning)
                 }
             }
             CallErrorRow(status: call)

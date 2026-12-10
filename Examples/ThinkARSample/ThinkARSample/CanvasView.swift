@@ -21,21 +21,20 @@ struct CanvasView: View {
             } header: {
                 Text("Canvas")
             } footer: {
-                Text("The display becomes a \(GlassCanvas.width) × \(GlassCanvas.height) surface, origin top left. An Ultra needs its canvas firmware; without it, Start fails.")
+                Text("The display becomes a \(GlassCanvas.width) × \(GlassCanvas.height) surface, origin top left. The glass needs its canvas firmware; without it, Start fails.")
             }
 
             Section {
                 TextField("Text", text: $text.value)
                 coordinate("X", $text.x, in: 0...GlassCanvas.width)
                 coordinate("Y", $text.y, in: 0...GlassCanvas.height)
-                Stepper("Size: \(text.size)", value: $text.size, in: 1...8)
                 Button("Draw text") {
-                    send { try await canvas.drawText(text.value, x: text.x, y: text.y, size: text.size) }
+                    send { try await canvas.drawText(text.value, x: text.x, y: text.y) }
                 }
             } header: {
                 Text("Text")
             } footer: {
-                Text("Size is for V1. The Ultra always draws 24-pixel text.")
+                Text("The glass draws 24-pixel text.")
             }
 
             Section {
@@ -44,19 +43,18 @@ struct CanvasView: View {
                 coordinate("Width", $box.width, in: 1...GlassCanvas.width)
                 coordinate("Height", $box.height, in: 1...GlassCanvas.height)
                 Stepper("Line width: \(box.lineWidth)", value: $box.lineWidth, in: 1...10)
-                Toggle("Filled", isOn: $box.filled)
                 Button("Draw box") {
                     send {
                         try await canvas.drawBox(
                             x: box.x, y: box.y, width: box.width, height: box.height,
-                            lineWidth: box.lineWidth, filled: box.filled
+                            lineWidth: box.lineWidth
                         )
                     }
                 }
             } header: {
                 Text("Box")
             } footer: {
-                Text("Filled works on V1 only; the Ultra draws an outline.")
+                Text("The glass draws an outline.")
             }
 
             Section("Line") {
@@ -116,7 +114,6 @@ private struct CanvasText {
     var value = "Hello from the phone"
     var x = 40
     var y = 40
-    var size = 4
 }
 
 private struct CanvasBox {
@@ -125,7 +122,6 @@ private struct CanvasBox {
     var width = 280
     var height = 160
     var lineWidth = 2
-    var filled = false
 }
 
 private struct CanvasLine {

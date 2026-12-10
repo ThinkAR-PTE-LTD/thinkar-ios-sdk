@@ -4,7 +4,6 @@ import ThinkARKit
 @main
 struct ThinkARSampleApp: App {
     @State private var glass: ObservableGlass
-    @State private var firmware = FirmwareUpdater()
     /// ThinkARKit's log lines for this run, to read and share on the phone.
     @State private var log: LogBook
 
@@ -26,7 +25,6 @@ struct ThinkARSampleApp: App {
         WindowGroup {
             RootView()
                 .environment(glass)
-                .environment(firmware)
                 .environment(log)
                 .task { await glass.follow() }
         }

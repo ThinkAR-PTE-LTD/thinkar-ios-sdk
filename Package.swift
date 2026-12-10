@@ -11,6 +11,6 @@ let package = Package(
         .library(name: "ThinkARKit", targets: ["ThinkARKit"]),
     ],
     targets: [
-        .binaryTarget(name: "ThinkARKit", url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk/releases/download/2.0.0/ThinkARKit.xcframework.zip", checksum: "61cae1fef9ad9069976ed54dcdc71041a8a44d430dbfee54ee19453b1150bb32"),
+        .binaryTarget(name: "ThinkARKit", url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk/releases/download/2.0.0/ThinkARKit.xcframework.zip", checksum: "945868c75ab344bd0c952ad7f6890622be11f123c8fbc16e21b43225e4415499"),
     ]
 )

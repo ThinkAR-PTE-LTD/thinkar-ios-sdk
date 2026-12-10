@@ -150,9 +150,8 @@ struct LiveStreamView: View {
     }
 }
 
-/// The glass hides its Livestream app and its camera from its menu until the phone puts them
-/// there. Each has its own switch: `liveStream.showOnGlassMenu` changes the menu at once, and
-/// `camera.showOnGlassMenu` restarts the glass.
+/// The glass hides its Livestream app from its menu until the phone puts it there.
+/// `liveStream.showOnGlassMenu` changes the menu at once.
 private struct GlassMenuSection: View {
     @Environment(ObservableGlass.self) private var glass
 
@@ -164,16 +163,10 @@ private struct GlassMenuSection: View {
                 load: { try await client.liveStream.isOnGlassMenu() },
                 save: { try await client.liveStream.showOnGlassMenu($0) }
             )
-            MenuSwitch(
-                title: "Camera",
-                restarts: true,
-                load: { try await client.camera.isOnGlassMenu() },
-                save: { try await client.camera.showOnGlassMenu($0) }
-            )
         } header: {
             Text("On the glass menu")
         } footer: {
-            Text("The glass keeps these. Changing the camera restarts the glass; it reconnects by itself.")
+            Text("The glass keeps this.")
         }
     }
 }
@@ -183,20 +176,16 @@ private struct GlassMenuSection: View {
 private struct MenuSwitch: View {
     @Environment(ObservableGlass.self) private var glass
     let title: String
-    var restarts = false
     let load: () async throws -> Bool
     let save: (Bool) async throws -> Void
     /// What the glass holds; nil until it has answered.
     @State private var shown: Bool?
-    @State private var askToChange: Bool?
     @State private var call = CallStatus()
 
     var body: some View {
         Group {
             if let shown {
-                Toggle(title, isOn: Binding(get: { shown }, set: { to in
-                    if restarts { askToChange = to } else { change(to) }
-                }))
+                Toggle(title, isOn: Binding(get: { shown }, set: { change($0) }))
                 .disabled(call.isRunning)
             } else if call.isRunning {
                 LabeledContent(title, value: "Reading…")
@@ -204,18 +193,6 @@ private struct MenuSwitch: View {
                 Button("Try again: \(title)") { Task { await read() } }
             }
             CallErrorRow(status: call)
-        }
-        .confirmationDialog(
-            askToChange == true ? "Put the \(title.lowercased()) on the glass menu?" : "Take the \(title.lowercased()) off the glass menu?",
-            isPresented: Binding(get: { askToChange != nil }, set: { if !$0 { askToChange = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button("Restart the glass") {
-                if let to = askToChange { change(to) }
-                askToChange = nil
-            }
-        } message: {
-            Text("The glass restarts to change its menu.")
         }
         // Read again each time the glass links, as after a restart.
         .task(id: glass.state.link) {
@@ -227,9 +204,8 @@ private struct MenuSwitch: View {
         await call.run { shown = try await load() }
     }
 
-    /// The glass took the change once the call returns, so it shows at once; a restart reads
-    /// it again when the glass links. A failed change shows "Try again", since the glass may
-    /// have restarted before it answered.
+    /// The glass took the change once the call returns, so it shows at once. A failed change
+    /// shows "Try again", since the glass may not have answered.
     private func change(_ to: Bool) {
         Task {
             await call.run {

@@ -36,10 +36,10 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         # Every glass call goes over Bluetooth.
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "The app talks to your ThinkAR glasses over Bluetooth."
-        # The glass microphone is the wearer's voice (GlassClient.microphone()).
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "The app listens through your glasses' microphone when you turn it on."
-        # The teleprompter's voice follow (Ultra).
-        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "The teleprompter follows your voice to scroll the script."
+        # ThinkARKit links the microphone and Speech frameworks, so App Store checks ask for
+        # these two even though the sample never uses them.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "The app can listen through your glasses' microphone."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "The app can turn what you say into text."
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
