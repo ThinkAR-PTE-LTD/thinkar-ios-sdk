@@ -4,7 +4,10 @@ ThinkARKit follows [semantic versioning](https://semver.org): a patch release on
 minor release adds and deprecates (a deprecated call keeps working and its warning names the
 new one), and only a major release removes. Each release lists what changed for an app.
 
-## 2.0.0
+## 2.0.1
+
+Version 2.0.0 was published and withdrawn before anyone used it; its tag can't be reused,
+so the first release is 2.0.1.
 
 The first release of ThinkARKit, the successor of `thinkar-agent-spm` 1.x, for the AI Ultra
 glasses. Moving from 1.x: [MIGRATION.md](MIGRATION.md).
