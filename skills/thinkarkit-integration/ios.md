@@ -12,11 +12,11 @@ Every call that talks to the glass is `async` and throws a `ThinkARError`.
 
 Swift Package Manager. In Xcode: **File > Add Package Dependencies**, enter
 `https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk`, pick **Up to Next Major Version** from
-`2.0.1`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
+`2.0.2`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.1"),
+    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.2"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [

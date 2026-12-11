@@ -28,13 +28,13 @@ shows the three most common flows before and after.
 | | 1.x | 2.0 |
 | --- | --- | --- |
 | Address | `https://github.com/engineer-tar/thinkar-agent-spm.git` | `https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk` |
-| Version | the `main` branch | `2.0.1` ("Up to Next Major") |
+| Version | the `main` branch | `2.0.2` ("Up to Next Major") |
 | Product | `ThinkARAgentSPM` | `ThinkARKit` |
 | Import | `import ThinkARAgentSPM` | `import ThinkARKit` |
 | Minimum iOS | 16.4 | 16.4 (`ObservableGlass` needs 17) |
 
 In Xcode: select the project, Package Dependencies, remove `thinkar-agent-spm`, then File >
-Add Package Dependencies with the new address and version 2.0.1. Add the `ThinkARKit`
+Add Package Dependencies with the new address and version 2.0.2. Add the `ThinkARKit`
 product to the app target and change every `import ThinkARAgentSPM` to `import ThinkARKit`.
 
 Check the app's `Info.plist` has `NSBluetoothAlwaysUsageDescription`.

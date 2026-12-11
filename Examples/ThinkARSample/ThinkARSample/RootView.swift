@@ -14,7 +14,7 @@ struct RootView: View {
                     ConnectView()
                 }
             }
-            .navigationTitle("ThinkAR")
+            .navigationTitle("ThinkARKit Sample")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { LogView() } label: { Label("Log", systemImage: "doc.text.magnifyingglass") }

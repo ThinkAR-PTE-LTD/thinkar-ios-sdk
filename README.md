@@ -21,12 +21,12 @@ Swift Package Manager, in Xcode: File > Add Package Dependencies, then:
 https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk
 ```
 
-with the rule "Up to Next Major Version" from `2.0.1`, and add the `ThinkARKit` product to
+with the rule "Up to Next Major Version" from `2.0.2`, and add the `ThinkARKit` product to
 your app target. Or in
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.1")
+.package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.2")
 ```
 
 ## Declare what your app uses
