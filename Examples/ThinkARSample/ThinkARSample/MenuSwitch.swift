@@ -8,6 +8,8 @@ struct MenuSwitch: View {
     let title: String
     let load: () async throws -> Bool
     let save: (Bool) async throws -> Void
+    /// Told what the switch shows each time it changes: nil while unknown.
+    var onShownChange: (Bool?) -> Void = { _ in }
     /// What the glass holds; nil until it has answered.
     @State private var shown: Bool?
     @State private var call = CallStatus()
@@ -28,6 +30,7 @@ struct MenuSwitch: View {
         .task(id: glass.state.link) {
             if glass.state.link == .linked { await read() }
         }
+        .onChange(of: shown, initial: true) { _, value in onShownChange(value) }
     }
 
     private func read() async {

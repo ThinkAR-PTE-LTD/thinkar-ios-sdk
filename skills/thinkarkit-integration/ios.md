@@ -12,11 +12,11 @@ Every call that talks to the glass is `async` and throws a `ThinkARError`.
 
 Swift Package Manager. In Xcode: **File > Add Package Dependencies**, enter
 `https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk`, pick **Up to Next Major Version** from
-`2.0.4`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
+`2.0.5`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.4"),
+    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.5"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -338,7 +338,9 @@ try await client.camera.savePhoto()  // a photo the glass keeps
 
 The Camera app on the glass menu lets the wearer take photos and videos from the glass.
 Changing it **restarts the glass** (the link drops and comes back): call it once, from a
-settings screen.
+settings screen. `savePhoto()` needs it on: a new glass has it off, and then `savePhoto()`
+sends nothing and throws `glassCameraNotOnMenu` (the glass would open photo translation
+instead). `startVideo()` works either way.
 
 ```swift
 let camera = GlassClient.shared.camera
@@ -507,6 +509,7 @@ do {
 | `deviceNotFound` | The glass wasn't found nearby. |
 | `glassNotConnected` | `takePhoto()` with no glass. |
 | `operationNotSupportedByDevice` | The glass has no such feature. |
+| `glassCameraNotOnMenu` | `camera.savePhoto()` with the Camera app off the glass menu: `camera.showOnGlassMenu(true)` turns it on (the glass restarts). |
 | `glassRequiresBluetoothReset` | The pairing is stuck: the user forgets the glass in Settings > Bluetooth and connects again. |
 | `operationNotPermittedInState` | Not now: no glass, a picture still showing, or `configure` called twice. |
 | `invalidArgument` | A value is out of range. |

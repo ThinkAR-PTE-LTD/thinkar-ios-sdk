@@ -31,7 +31,7 @@ dependencyResolutionManagement {
 ```kts
 // app/build.gradle.kts
 dependencies {
-    implementation("com.thinkar:thinkarkit-android:2.0.4")
+    implementation("com.thinkar:thinkarkit-android:2.0.5")
 }
 ```
 
@@ -358,7 +358,9 @@ client.camera.savePhoto() // a photo the glass keeps
 
 The Camera app on the glass menu lets the wearer take photos and videos from the glass.
 Changing it **restarts the glass** (the link drops and comes back): call it once, from a
-settings screen.
+settings screen. `savePhoto()` needs it on: a new glass has it off, and then `savePhoto()`
+sends nothing and throws `GLASS_CAMERA_NOT_ON_MENU` (the glass would open photo translation
+instead). `startVideo()` works either way.
 
 ```kotlin
 val camera = GlassClient.shared.camera
@@ -523,6 +525,7 @@ try {
 | `DEVICE_NOT_FOUND` | The glass wasn't found nearby. |
 | `GLASS_NOT_CONNECTED` | `takePhoto()` with no glass. |
 | `OPERATION_NOT_SUPPORTED_BY_DEVICE` | The glass has no such feature. |
+| `GLASS_CAMERA_NOT_ON_MENU` | `camera.savePhoto()` with the Camera app off the glass menu: `camera.showOnGlassMenu(true)` turns it on (the glass restarts). |
 | `GLASS_REQUIRES_BLUETOOTH_RESET` | The pairing is stuck: the user forgets the glass in the phone's Bluetooth settings and connects again. |
 | `OPERATION_NOT_PERMITTED_IN_STATE` | Not now: no glass, a picture still showing, or `configure` called twice. |
 | `INVALID_ARGUMENT` | A value is out of range. |

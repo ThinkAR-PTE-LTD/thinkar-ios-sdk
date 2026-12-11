@@ -54,6 +54,8 @@ private struct CameraSections: View {
     @Environment(ObservableGlass.self) private var glass
     /// What the glass holds; nil until it has answered.
     @State private var videoLength: Int?
+    /// What the Camera menu switch below shows; nil until the glass has answered.
+    @State private var cameraOnMenu: Bool?
     @State private var call = CallStatus()
 
     var body: some View {
@@ -73,6 +75,12 @@ private struct CameraSections: View {
             }
             Button("Save a photo on the glass") {
                 Task { await call.run { try await glass.client.camera.savePhoto() } }
+            }
+            // With the Camera app off the menu, the glass would open Photo Translation instead.
+            .disabled(cameraOnMenu == false)
+            if cameraOnMenu == false {
+                Text("Turn on \"Camera on the glass menu\" to save photos on the glass.")
+                    .foregroundStyle(.secondary)
             }
         } header: {
             Text("Camera")
@@ -94,7 +102,8 @@ private struct CameraSections: View {
             MenuSwitch(
                 title: "Camera on the glass menu",
                 load: { try await camera.isOnGlassMenu() },
-                save: { try await camera.showOnGlassMenu($0) }
+                save: { try await camera.showOnGlassMenu($0) },
+                onShownChange: { cameraOnMenu = $0 }
             )
         } footer: {
             Text("The wearer takes photos and videos from the glass's Camera app. The glass restarts when this changes.")
