@@ -8,6 +8,8 @@ struct SettingsView: View {
     @Environment(ObservableGlass.self) private var glass
     @State private var call = CallStatus()
     @State private var newName = ""
+    /// The name the last rename gave the glass, shown once it succeeds.
+    @State private var renamedTo: String?
 
     var body: some View {
         Form {
@@ -21,8 +23,11 @@ struct SettingsView: View {
                     Section("Name") {
                         TextField(connected.name, text: $newName)
                             .textInputAutocapitalization(.words)
-                        Button("Rename glasses") { send(.name(newName)) }
+                        Button("Rename glasses") { rename() }
                             .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
+                        if let renamedTo {
+                            Text("Renamed to \(renamedTo).").foregroundStyle(Theme.good)
+                        }
                     }
                 }
             } else {
@@ -63,6 +68,10 @@ struct SettingsView: View {
             }
         } header: {
             Text("Display")
+        } footer: {
+            if has.contains(.screenOffTimeout) {
+                Text("A dark screen wakes with raise to wake, a tap on the glass, or the power button. A change from the phone doesn't wake it.")
+            }
         }
     }
 
@@ -96,13 +105,21 @@ struct SettingsView: View {
         let toggles = [
             SwitchRow(id: .raiseToWake, title: "Raise to wake", isOn: settings.raiseToWake) { .raiseToWake($0) },
             SwitchRow(id: .headDownSleep, title: "Sleep when looking down", isOn: settings.headDownSleep) { .headDownSleep($0) },
-            SwitchRow(id: .brightenOnWear, title: "Brighten when worn", isOn: settings.brightenOnWear) { .brightenOnWear($0) },
+            SwitchRow(
+                id: .brightenOnWear,
+                title: "Screen on when worn",
+                help: "Turns the display on when you put the glasses on, and off when you take them off. When this is off, the display stays on until the screen-off time.",
+                isOn: settings.brightenOnWear
+            ) { .brightenOnWear($0) },
             SwitchRow(id: .smartPlay, title: "Pause audio when taken off", isOn: settings.smartPlay) { .smartPlay($0) },
         ].filter { has.contains($0.id) }
         if !toggles.isEmpty {
             Section("Power and wear") {
                 ForEach(toggles) { row in
-                    Toggle(row.title, isOn: setting(row.isOn, row.change))
+                    Toggle(isOn: setting(row.isOn, row.change)) {
+                        Text(row.title)
+                        if let help = row.help { Text(help) }
+                    }
                 }
             }
         }
@@ -112,6 +129,7 @@ struct SettingsView: View {
     private struct SwitchRow: Identifiable {
         let id: GlassCapability
         let title: String
+        var help: String?
         let isOn: Bool
         let change: (Bool) -> GlassSetting
     }
@@ -126,6 +144,18 @@ struct SettingsView: View {
 
     private func send(_ setting: GlassSetting) {
         Task { await call.run { try await glass.client.set(setting) } }
+    }
+
+    private func rename() {
+        let name = newName.trimmingCharacters(in: .whitespaces)
+        renamedTo = nil
+        Task {
+            await call.run {
+                try await glass.client.set(.name(name))
+                newName = ""
+                renamedTo = name
+            }
+        }
     }
 }
 

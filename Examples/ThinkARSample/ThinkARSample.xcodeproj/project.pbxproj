@@ -29,6 +29,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0CACA1AEDEBCECB6496FF8ED /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		11B739C15B5103EBD0F5B338 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		18AB6E1AFDFD6148AD0804A8 /* CallStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallStatus.swift; sourceTree = "<group>"; };
 		2419FA5DD2170F7D2772C757 /* DisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayView.swift; sourceTree = "<group>"; };
@@ -81,6 +82,7 @@
 				2A68E0BD588652A8016FEEAE /* ConnectView.swift */,
 				2419FA5DD2170F7D2772C757 /* DisplayView.swift */,
 				D0D0E710D29C73C0823F53A6 /* GlassView.swift */,
+				0CACA1AEDEBCECB6496FF8ED /* Info.plist */,
 				913D79211B2B549D6F4FFD22 /* LinkStateLabel.swift */,
 				E3BC55B16A819CDB2C2C232C /* LiveStreamView.swift */,
 				4039F158E6A696CDADB90BE6 /* LogBook.swift */,
@@ -338,9 +340,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ThinkARSample/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "ThinkARKit Sample";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "The app talks to your ThinkAR glasses over Bluetooth.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "The app reaches your ThinkAR glasses over Wi-Fi for the live stream and the album.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The app can listen through your glasses' microphone.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The app can turn what you say into text.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -349,7 +353,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.3;
+				MARKETING_VERSION = 2.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thinkarkit.sample;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -367,9 +371,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ThinkARSample/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "ThinkARKit Sample";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "The app talks to your ThinkAR glasses over Bluetooth.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "The app reaches your ThinkAR glasses over Wi-Fi for the live stream and the album.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The app can listen through your glasses' microphone.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "The app can turn what you say into text.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -378,7 +384,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.3;
+				MARKETING_VERSION = 2.0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.thinkarkit.sample;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;

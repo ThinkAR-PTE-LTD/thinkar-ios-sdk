@@ -31,7 +31,7 @@ dependencyResolutionManagement {
 ```kts
 // app/build.gradle.kts
 dependencies {
-    implementation("com.thinkar:thinkarkit-android:2.0.3")
+    implementation("com.thinkar:thinkarkit-android:2.0.4")
 }
 ```
 

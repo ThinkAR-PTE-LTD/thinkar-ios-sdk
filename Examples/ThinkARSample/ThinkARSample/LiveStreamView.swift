@@ -11,7 +11,10 @@ struct LiveStreamView: View {
     @State private var line = ""
     @State private var glassMayStart = false
     @State private var status = GlassLiveStreamStatus.idle
+    /// Start, stop and the glass-start switch.
     @State private var call = CallStatus()
+    /// Show on the glass: its own status, so a stream or switch call never blocks it.
+    @State private var showing = CallStatus()
     /// The network check: its own status, so its answer shows apart from the stream's calls.
     @State private var check = CallStatus()
     @State private var canJoin: String?
@@ -23,6 +26,7 @@ struct LiveStreamView: View {
         Form {
             Section {
                 WifiNetworkFields(name: $networkName, password: $password)
+                    .disabled(call.isRunning)
                 Button("Check the glass can join") {
                     canJoin = nil
                     let checked = network
@@ -33,7 +37,7 @@ struct LiveStreamView: View {
                         }
                     }
                 }
-                .disabled(networkName.isEmpty || status.isActive || check.isRunning)
+                .disabled(networkName.isEmpty || status.isActive || check.isRunning || call.isRunning)
                 if check.isRunning {
                     Text("Checking… this takes up to 30 seconds.").foregroundStyle(.secondary)
                 }
@@ -62,7 +66,10 @@ struct LiveStreamView: View {
                     }
                     .disabled(networkName.isEmpty)
                 }
+            } footer: {
+                Text("The glass shows the stream only on its Livestream page. To have it show there, turn on \"Wearer can start from the glass\" and start from the glass.")
             }
+            .disabled(call.isRunning)
 
             Section("Status") {
                 LabeledContent("Phase", value: Self.label(for: status.phase))
@@ -89,11 +96,12 @@ struct LiveStreamView: View {
             Section {
                 TextField("A line for the glass", text: $line)
                 Button("Show on the glass") {
-                    Task { await call.run { try await live.show(text: line) } }
+                    Task { await showing.run { try await live.show(text: line) } }
                 }
-                .disabled(line.isEmpty || status.phase != .streaming)
+                .disabled(line.isEmpty || status.phase != .streaming || showing.isRunning)
+                CallErrorRow(status: showing)
             } footer: {
-                Text("The glass shows text only while it streams.")
+                Text("The glass shows text only while it streams, on its Livestream page.")
             }
 
             Section {
@@ -101,15 +109,15 @@ struct LiveStreamView: View {
                     get: { glassMayStart },
                     set: { allow in setGlassStart(allow) }
                 ))
-                .disabled(networkName.isEmpty && !glassMayStart)
+                .disabled((networkName.isEmpty && !glassMayStart) || call.isRunning)
             } footer: {
                 Text("Then the wearer opens Livestream on the glass, and it joins this network. Livestream must be on the glass menu (below). A stream keeps running when you leave this screen.")
             }
 
             CallErrorRow(status: call)
             GlassMenuSection()
+                .disabled(call.isRunning)
         }
-        .disabled(call.isRunning)
         .navigationTitle("Live stream")
         // A changed network is not the one the glass was given: take it back.
         .onChange(of: [networkName, password]) {

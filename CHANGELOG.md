@@ -4,6 +4,25 @@ ThinkARKit follows [semantic versioning](https://semver.org): a patch release on
 minor release adds and deprecates (a deprecated call keeps working and its warning names the
 new one), and only a major release removes. Each release lists what changed for an app.
 
+## 2.0.4
+
+Fixes from QA of the sample apps. Nothing is added, changed or removed in the public API, so an
+app on 2.0.3 updates with no code changes.
+
+- "Save a photo" no longer opens the glass's Photo translation window. The glass sends the
+  saved photo to the phone, and photo translation took it as its own and showed "Couldn't
+  translate this photo". A photo that arrives while a save is in progress now goes to no one.
+- On the AI Ultra, a brightness or volume change from the app shows its card on the glass
+  again, and the card closes after 3 s. The session could miss the glass's "on the AI home"
+  signal at connect; it now listens from the start of the link.
+- On the AI Ultra, `GlassCapability.smartPlay` is held back on iOS, and setting
+  `.smartPlay` throws `operationNotSupportedByDevice`. The glass pauses music over
+  Bluetooth by itself when taken off, and that does not work with an iPhone.
+- Docs: an app that keeps the link in the background declares the `bluetooth-central`
+  background mode, and the live stream and album need `NSLocalNetworkUsageDescription`. The
+  live stream docs say that the glass shows a stream, and text sent with `show`, only on its
+  Livestream page, which the wearer opens on the glass.
+
 ## 2.0.3
 
 New calls for partner apps: photo translation, the glass album and the Camera menu switch, and

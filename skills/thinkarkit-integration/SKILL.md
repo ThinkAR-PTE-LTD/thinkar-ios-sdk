@@ -71,7 +71,7 @@ ThinkARKit owns the glass's truth; the app reads it and shows it.
 ## Verify it works
 
 - [ ] The app builds with ThinkARKit.
-- [ ] iOS: `Info.plist` has all three usage keys. Android: the app asks for the Bluetooth
+- [ ] iOS: `Info.plist` has the four usage keys and the `bluetooth-central` background mode. Android: the app asks for the Bluetooth
       permissions before the first scan.
 - [ ] On a phone (Bluetooth needs real hardware), a scan finds the glass.
 - [ ] Connect succeeds after the wearer taps the glass; the link reads `linked`.

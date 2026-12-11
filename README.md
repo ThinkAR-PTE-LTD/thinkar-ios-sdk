@@ -21,12 +21,12 @@ Swift Package Manager, in Xcode: File > Add Package Dependencies, then:
 https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk
 ```
 
-with the rule "Up to Next Major Version" from `2.0.3`, and add the `ThinkARKit` product to
+with the rule "Up to Next Major Version" from `2.0.4`, and add the `ThinkARKit` product to
 your app target. Or in
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.3")
+.package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.4")
 ```
 
 ## Declare what your app uses
@@ -38,9 +38,11 @@ Add these to your app's `Info.plist`:
 | `NSBluetoothAlwaysUsageDescription` | Every glass call goes over Bluetooth; iOS ends an app that uses it without the key. |
 | `NSMicrophoneUsageDescription` | The ThinkARKit binary links the microphone and Speech frameworks, so App Store checks ask for this key even when your app never uses the glass microphone. The live stream's `audio` asks for this permission: it is the wearer's voice. |
 | `NSSpeechRecognitionUsageDescription` | The same: the binary links Speech, so App Store checks ask for it even when your app never uses speech. |
+| `NSLocalNetworkUsageDescription` | The live stream and the album copy reach the glass over local Wi-Fi; iOS asks the user the first time. |
+| `UIBackgroundModes` with `bluetooth-central` | Keeps the link to the glass while your app is in the background; without it iOS suspends the app soon after it leaves the screen, and the link drops. With it, ThinkARKit also turns on Bluetooth state restoration. In Xcode: Background Modes > Uses Bluetooth LE accessories. |
 
-Write the last two in your own words; iOS shows them only if a feature asks for the permission
-(today, only reading the live stream's `audio`).
+Write the microphone and speech texts in your own words; iOS shows them only if a feature asks
+for the permission (today, only reading the live stream's `audio`).
 
 ThinkARKit ships a privacy manifest (`PrivacyInfo.xcprivacy`) for the system APIs it uses.
 It tracks nothing and collects no data.

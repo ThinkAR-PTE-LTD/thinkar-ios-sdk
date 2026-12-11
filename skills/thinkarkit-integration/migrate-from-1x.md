@@ -18,13 +18,13 @@ a glass (the checklist in SKILL.md).
 | | 1.x | 2.0 |
 | --- | --- | --- |
 | Address | `https://github.com/engineer-tar/thinkar-agent-spm.git` | `https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk` |
-| Version | the `main` branch | `2.0.3`, Up to Next Major |
+| Version | the `main` branch | `2.0.4`, Up to Next Major |
 | Product and import | `ThinkARAgentSPM` | `ThinkARKit` |
 | Minimum iOS | 16.4 | 16.4 (`ObservableGlass` needs 17) |
 
 Remove `thinkar-agent-spm` from the project's package dependencies, add the new address and
 the `ThinkARKit` product (see ios.md), and change every `import ThinkARAgentSPM` to
-`import ThinkARKit`. Make sure `Info.plist` has all three keys from ios.md; 1.x apps often
+`import ThinkARKit`. Make sure `Info.plist` has every key from ios.md; 1.x apps often
 have only the Bluetooth one.
 
 ## 2. Remove what 1.x exposed besides its own API

@@ -12,11 +12,11 @@ Every call that talks to the glass is `async` and throws a `ThinkARError`.
 
 Swift Package Manager. In Xcode: **File > Add Package Dependencies**, enter
 `https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk`, pick **Up to Next Major Version** from
-`2.0.3`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
+`2.0.4`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.3"),
+    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.4"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -27,15 +27,21 @@ targets: [
 
 Then `import ThinkARKit` where the app uses it.
 
-## Info.plist: all three keys
+## Info.plist: every key
 
 ```xml
 <key>NSBluetoothAlwaysUsageDescription</key>
 <string>Connects to your ThinkAR glasses.</string>
+<key>NSLocalNetworkUsageDescription</key>
+<string>Reaches your ThinkAR glasses over Wi-Fi for live video and photos.</string>
 <key>NSMicrophoneUsageDescription</key>
 <string>Asked for only if a feature needs it.</string>
 <key>NSSpeechRecognitionUsageDescription</key>
 <string>Asked for only if a feature needs it.</string>
+<key>UIBackgroundModes</key>
+<array>
+  <string>bluetooth-central</string>
+</array>
 ```
 
 - `NSBluetoothAlwaysUsageDescription`: every glass call goes over Bluetooth, and iOS ends an
@@ -44,6 +50,11 @@ Then `import ThinkARKit` where the app uses it.
   Apple's audio and Speech frameworks, so App Store checks ask for both keys. Only the live
   stream's `audio` asks for the record permission (it is the wearer's voice). Let the
   developer word them.
+- `NSLocalNetworkUsageDescription`: the live stream and the album copy reach the glass over
+  local Wi-Fi, and iOS asks the user the first time.
+- `UIBackgroundModes` with `bluetooth-central` (Xcode: Background Modes > Uses Bluetooth LE
+  accessories): without it iOS suspends the app soon after it leaves the screen and the link
+  drops. With it, ThinkARKit also turns on Bluetooth state restoration. Don't add `audio`.
 
 ThinkARKit ships its own privacy manifest; the app adds nothing for it.
 

@@ -33,5 +33,5 @@ same features under the same names, in Kotlin's terms.
 
 ## The same Info.plist work, done the Android way
 
-The three iOS usage keys have no Android twin. The Android app asks for the Bluetooth
-permissions at run time instead, before the first scan.
+The iOS usage keys and background mode have no Android twin. The Android app asks for the
+Bluetooth permissions at run time instead, before the first scan.

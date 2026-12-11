@@ -21,10 +21,22 @@ targets:
     dependencies:
       - package: ThinkARKit
         product: ThinkARKit
+    # The keys Xcode can't set from a build setting. XcodeGen writes this file; Xcode adds
+    # the INFOPLIST_KEY_ settings below to it.
+    info:
+      path: ThinkARSample/Info.plist
+      properties:
+        # Keeps the Bluetooth link to the glass while the app is in the background, and lets
+        # ThinkARKit turn on Bluetooth state restoration. Without it iOS suspends the app
+        # soon after it leaves the screen and the link drops.
+        UIBackgroundModes: [bluetooth-central]
+        # XcodeGen would write 1.0 and 1 here; take the versions from the settings below.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thinkarkit.sample
-        MARKETING_VERSION: "2.0.3"
+        MARKETING_VERSION: "2.0.4"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: ThinkARKit Sample
@@ -36,6 +48,8 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         # Every glass call goes over Bluetooth.
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "The app talks to your ThinkAR glasses over Bluetooth."
+        # The live stream and the album reach the glass over local Wi-Fi.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "The app reaches your ThinkAR glasses over Wi-Fi for the live stream and the album."
         # ThinkARKit links the microphone and Speech frameworks, so App Store checks ask for
         # these two even though the sample never uses them.
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "The app can listen through your glasses' microphone."
