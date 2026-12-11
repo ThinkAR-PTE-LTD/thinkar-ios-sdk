@@ -76,9 +76,17 @@ struct SettingsView: View {
     @ViewBuilder
     private func notifications(_ settings: GlassSettings, _ has: Set<GlassCapability>) -> some View {
         if has.contains(.notificationRelay) {
+            // As AiLENS does: iOS itself hands the phone's notifications to the
+            // paired glass, so these switches are all the app needs.
             Section("Notifications") {
-                Toggle("Text messages", isOn: setting(settings.smsRelay) { .smsRelay($0) })
-                Toggle("App notifications", isOn: setting(settings.appNotificationRelay) { .appNotificationRelay($0) })
+                Toggle(isOn: setting(settings.smsRelay) { .smsRelay($0) }) {
+                    Text("SMS notifications")
+                    Text("Mirror text messages to the glasses")
+                }
+                Toggle(isOn: setting(settings.appNotificationRelay) { .appNotificationRelay($0) }) {
+                    Text("App notifications")
+                    Text("Show app alerts from your phone on the glasses")
+                }
             }
         }
     }

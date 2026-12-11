@@ -12,11 +12,11 @@ Every call that talks to the glass is `async` and throws a `ThinkARError`.
 
 Swift Package Manager. In Xcode: **File > Add Package Dependencies**, enter
 `https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk`, pick **Up to Next Major Version** from
-`2.0.2`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
+`2.0.3`, and add the `ThinkARKit` product to the app target. Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.2"),
+    .package(url: "https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk", from: "2.0.3"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -41,8 +41,9 @@ Then `import ThinkARKit` where the app uses it.
 - `NSBluetoothAlwaysUsageDescription`: every glass call goes over Bluetooth, and iOS ends an
   app that uses Bluetooth without it.
 - `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription`: the binary links
-  Apple's audio and Speech frameworks, so App Store checks ask for both keys even though no
-  feature in this release asks for the permission. Let the developer word them.
+  Apple's audio and Speech frameworks, so App Store checks ask for both keys. Only the live
+  stream's `audio` asks for the record permission (it is the wearer's voice). Let the
+  developer word them.
 
 ThinkARKit ships its own privacy manifest; the app adds nothing for it.
 
@@ -324,6 +325,41 @@ try await client.camera.startVideo() // stops at its length, or when the wearer 
 try await client.camera.savePhoto()  // a photo the glass keeps
 ```
 
+The Camera app on the glass menu lets the wearer take photos and videos from the glass.
+Changing it **restarts the glass** (the link drops and comes back): call it once, from a
+settings screen.
+
+```swift
+let camera = GlassClient.shared.camera
+if try await !camera.isOnGlassMenu() {
+    try await camera.showOnGlassMenu(true)
+}
+```
+
+A glass with `.album` copies what it saved (from `savePhoto()`, `startVideo()` or the wearer)
+to the phone over Wi-Fi: the glass joins a 2.4 GHz network the phone is on too, and the
+phone fetches the files. **The glass deletes each file once it has sent it**, so the files
+in the folder you pass are the only copies. `onCopied` and `progress` run on the main actor.
+Cancel the `Task` to stop: it returns what was copied so far with `stop == .cancelled`. A
+copy that ends early returns with the reason in `stop`; it throws only when it cannot start.
+No copy during a live stream.
+
+```swift
+func copyAlbum(into folder: URL, password: String) async throws {
+    let album = GlassClient.shared.album
+    let counts = try await album.counts() // photos, videos; countUpdates follows them
+    print(counts.photos, counts.videos)
+    let result = try await album.copyToPhone(
+        into: folder,
+        over: GlassWifiNetwork(name: "Studio", password: password),
+        onCopied: { file in print("Saved", file.file) },
+        progress: { step in print(step.done, "of", step.total) }
+    )
+    print("Copied", result.files.count, "of", result.total)
+    if let stop = result.stop { print("Stopped early:", stop) }
+}
+```
+
 ## Live stream
 
 The glass joins a **2.4 GHz** Wi-Fi network and the phone, on the same network, takes the
@@ -366,6 +402,70 @@ try await live.setNetworkForGlassStart(GlassWifiNetwork(name: "Studio", password
 ```
 
 The network for a glass-started stream is in memory only: set it again after each launch.
+
+### Send the stream to the app's own server
+
+ThinkARKit sends nothing to any server: the app reads the stream and sends it on with the
+streaming library the developer picks (RTMP, WebRTC…). Add no encoder: `frames` is already
+H.264.
+
+```swift
+// Each video frame: H.264 (Annex-B), ready for an RTMP or WebRTC library.
+func sendVideo() async {
+    for await frame in GlassClient.shared.liveStream.frames {
+        // Start each new connection at a keyframe: it carries the SPS and PPS.
+        print(frame.data.count, "bytes at", frame.timestamp, frame.isKeyframe ? "(keyframe)" : "")
+    }
+}
+
+// The sound: 16-bit PCM. Ask for the NSMicrophoneUsageDescription permission first.
+func sendAudio() async throws {
+    print(GlassLiveStreamAudio.sampleRate, "Hz,", GlassLiveStreamAudio.channelCount, "channel")
+    for try await chunk in GlassClient.shared.liveStream.audio {
+        print(chunk.pcm.count, "bytes of PCM")
+    }
+}
+```
+
+- `frames`: Annex-B, a keyframe carries its SPS and PPS, no B-frames; `timestamp` is the
+  glass's clock (for spacing frames, not the time of day).
+- `audio`: 16 kHz, mono, signed 16-bit little-endian. Without the record permission it throws
+  `glassAiAgentAudioPermissionDenied`.
+- Both come only while the phase is `streaming`, view or no view, and stay open between
+  streams: cancel the task to stop. A slow reader loses the oldest values, never slows the
+  view; after a gap, wait for a keyframe.
+
+## Photo translation
+
+Check `.photoTranslation` in `capabilities`. The wearer opens the glass's Photo Translation
+window and takes a photo; ThinkARKit hands the app the photo, the app reads and translates
+the text with **its own server**, and sends the lines back. ThinkARKit has no translator.
+
+```swift
+func answerPhotos() async {
+    let translation = GlassClient.shared.photoTranslation
+    translation.setStatusTexts(GlassPhotoTranslationTexts(pending: "Translating…", failed: "Couldn't translate"))
+
+    for await event in translation.events {
+        guard case .photoReceived(let photo) = event else { continue }
+        do {
+            // Your server reads the text in the JPEG and translates each line.
+            let lines = try await translateOnYourServer(photo.jpeg)
+            try await translation.send(lines, forShot: photo.shotID)
+        } catch {
+            print(error)
+        }
+    }
+}
+```
+
+Events: `windowOpened`, `windowClosed`, `photoReceived` (shot id, JPEG, width, height).
+`send` takes 1 to `GlassPhotoTranslation.maxLines` (20) `GlassTranslatedLine`s and throws
+`invalidArgument` otherwise; for a photo with no text, send one line saying so. The glass shows
+the pending line as a photo arrives and the failed line after 20 seconds with no answer.
+Lines for an older shot, or after the window closed, are dropped without an error; with no
+glass connected, `send` throws `glassNotConnected`, so catch it inside the loop. The status
+texts are English until set, need no glass, and last until the app quits.
 
 ## Errors
 

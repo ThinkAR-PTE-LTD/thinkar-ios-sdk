@@ -1,3 +1,4 @@
+import AVFAudio
 import SwiftUI
 import ThinkARKit
 
@@ -21,11 +22,7 @@ struct LiveStreamView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Network name", text: $networkName)
-                    .textContentType(.none)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                SecureField("Password", text: $password)
+                WifiNetworkFields(name: $networkName, password: $password)
                 Button("Check the glass can join") {
                     canJoin = nil
                     let checked = network
@@ -83,6 +80,10 @@ struct LiveStreamView: View {
                         value: "\(last.streamed.formatted(.time(pattern: .minuteSecond))), ended by \(last.endedBy.rawValue)"
                     )
                 }
+            }
+
+            if status.phase == .streaming {
+                StreamOutSection(live: live)
             }
 
             Section {
@@ -150,6 +151,83 @@ struct LiveStreamView: View {
     }
 }
 
+/// What the app gets from `liveStream.frames` and `liveStream.audio`: H.264 frames and PCM
+/// audio, ready to send on to your own server. Shown only while the glass streams, so each
+/// stream starts its readout afresh.
+private struct StreamOutSection: View {
+    let live: GlassLiveStream
+    @State private var framesPerSecond = 0
+    @State private var kilobitsPerSecond = 0
+    @State private var readsAudio = false
+    @State private var audioLevel = 0
+    @State private var audio = CallStatus()
+
+    var body: some View {
+        Section {
+            LabeledContent("Frames a second", value: "\(framesPerSecond)")
+            LabeledContent("Video", value: "H.264, \(kilobitsPerSecond) kbit/s")
+            Toggle("Read the audio", isOn: $readsAudio)
+            if readsAudio {
+                LabeledContent(
+                    "Audio",
+                    value: "\(GlassLiveStreamAudio.sampleRate) Hz, \(GlassLiveStreamAudio.channelCount) channel, 16-bit"
+                )
+                LabeledContent("Audio level", value: "\(audioLevel)%")
+            }
+            CallErrorRow(status: audio)
+        } header: {
+            Text("For your server")
+        } footer: {
+            Text("What your app gets to send on. ThinkARKit sends nothing anywhere itself.")
+        }
+        .task { await readFrames() }
+        .task(id: readsAudio) {
+            guard readsAudio else { return }
+            await audio.run { try await readAudio() }
+        }
+    }
+
+    private func readFrames() async {
+        var started = ContinuousClock.now
+        var frames = 0
+        var bytes = 0
+        for await frame in live.frames {
+            // Send frames and audio to your own server here: an RTMP or WebRTC library takes
+            // H.264 like this as it is. Start a new connection at a keyframe (frame.isKeyframe).
+            frames += 1
+            bytes += frame.data.count
+            let seconds = (ContinuousClock.now - started) / .seconds(1)
+            guard seconds >= 1 else { continue }
+            framesPerSecond = Int((Double(frames) / seconds).rounded())
+            kilobitsPerSecond = Int(Double(bytes * 8) / 1000 / seconds)
+            (started, frames, bytes) = (.now, 0, 0)
+        }
+    }
+
+    /// The audio is the wearer's voice: ThinkARKit needs the microphone permission first.
+    private func readAudio() async throws {
+        guard await AVAudioApplication.requestRecordPermission() else {
+            readsAudio = false
+            return
+        }
+        for try await chunk in live.audio {
+            audioLevel = Self.peakPercent(chunk.pcm)
+        }
+    }
+
+    /// The loudest sample in a chunk of signed 16-bit little-endian PCM, as a percentage.
+    private static func peakPercent(_ pcm: Data) -> Int {
+        var peak = 0
+        var index = pcm.startIndex
+        while index + 1 < pcm.endIndex {
+            let sample = Int16(bitPattern: UInt16(pcm[index]) | UInt16(pcm[index + 1]) << 8)
+            peak = max(peak, Int(sample.magnitude))
+            index += 2
+        }
+        return min(100, peak * 100 / Int(Int16.max))
+    }
+}
+
 /// The glass hides its Livestream app from its menu until the phone puts it there.
 /// `liveStream.showOnGlassMenu` changes the menu at once.
 private struct GlassMenuSection: View {
@@ -167,56 +245,6 @@ private struct GlassMenuSection: View {
             Text("On the glass menu")
         } footer: {
             Text("The glass keeps this.")
-        }
-    }
-}
-
-/// One menu switch: read when the glass links, and shown as the glass last said, or as
-/// written once it took the change.
-private struct MenuSwitch: View {
-    @Environment(ObservableGlass.self) private var glass
-    let title: String
-    let load: () async throws -> Bool
-    let save: (Bool) async throws -> Void
-    /// What the glass holds; nil until it has answered.
-    @State private var shown: Bool?
-    @State private var call = CallStatus()
-
-    var body: some View {
-        Group {
-            if let shown {
-                Toggle(title, isOn: Binding(get: { shown }, set: { change($0) }))
-                .disabled(call.isRunning)
-            } else if call.isRunning {
-                LabeledContent(title, value: "Reading…")
-            } else {
-                Button("Try again: \(title)") { Task { await read() } }
-            }
-            CallErrorRow(status: call)
-        }
-        // Read again each time the glass links, as after a restart.
-        .task(id: glass.state.link) {
-            if glass.state.link == .linked { await read() }
-        }
-    }
-
-    private func read() async {
-        await call.run { shown = try await load() }
-    }
-
-    /// The glass took the change once the call returns, so it shows at once. A failed change
-    /// shows "Try again", since the glass may not have answered.
-    private func change(_ to: Bool) {
-        Task {
-            await call.run {
-                do {
-                    try await save(to)
-                    shown = to
-                } catch {
-                    shown = nil
-                    throw error
-                }
-            }
         }
     }
 }

@@ -18,7 +18,7 @@ a glass (the checklist in SKILL.md).
 | | 1.x | 2.0 |
 | --- | --- | --- |
 | Address | `https://github.com/engineer-tar/thinkar-agent-spm.git` | `https://github.com/ThinkAR-PTE-LTD/thinkar-ios-sdk` |
-| Version | the `main` branch | `2.0.2`, Up to Next Major |
+| Version | the `main` branch | `2.0.3`, Up to Next Major |
 | Product and import | `ThinkARAgentSPM` | `ThinkARKit` |
 | Minimum iOS | 16.4 | 16.4 (`ObservableGlass` needs 17) |
 

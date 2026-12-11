@@ -4,6 +4,35 @@ ThinkARKit follows [semantic versioning](https://semver.org): a patch release on
 minor release adds and deprecates (a deprecated call keeps working and its warning names the
 new one), and only a major release removes. Each release lists what changed for an app.
 
+## 2.0.3
+
+New calls for partner apps: photo translation, the glass album and the Camera menu switch, and
+the live stream's video and sound. Nothing is changed or removed, so an app on 2.0.2 updates
+with no code changes.
+
+- Photo translation is public: `GlassClient.photoTranslation`, checked with
+  `GlassCapability.photoTranslation`. The wearer takes a photo in the glass's Photo
+  Translation window; `events` hands the app each photo (`photoReceived`, with its shot id,
+  JPEG and size) and says when the window opens and closes. The app translates the photo with
+  its own server and answers with `send(_:forShot:)`, up to 20 `GlassTranslatedLine`s.
+  `setStatusTexts(_:)` sets the pending and failed lines the glass shows by itself; they are
+  English until set.
+- The glass album is public: `GlassClient.album`, checked with `GlassCapability.album`.
+  `counts()` and `countUpdates` say how many photos and videos the glass saved (with
+  `camera.savePhoto()` and `startVideo()`, or by the wearer).
+  `copyToPhone(into:over:onCopied:progress:)` copies them to the phone over Wi-Fi and returns
+  a `GlassAlbumCopyResult`; the glass deletes each file once it has sent it. `onCopied` and
+  `progress` run on the main actor. Cancel the task to stop: it returns what was copied so far.
+- `camera.isOnGlassMenu()` and `camera.showOnGlassMenu(_:)` are public: they show or hide the
+  glass's Camera app. Changing it restarts the glass.
+- The live stream hands the app its video and sound, to send on to the app's own server:
+  `liveStream.frames` is each H.264 frame as the glass sends it (`GlassLiveStreamFrame`:
+  Annex-B `data`, `timestamp`, `isKeyframe`), and `liveStream.audio` is the glass's sound as
+  16 kHz mono 16-bit PCM (`GlassLiveStreamAudio`). Both come only while a stream runs, and a
+  listener that falls behind loses the oldest. `audio` needs the app's
+  `NSMicrophoneUsageDescription` permission. ThinkARKit itself still sends nothing to any
+  server.
+
 ## 2.0.2
 
 Fixes from testing 2.0.1 on the AI Ultra glasses, with no AI agent running.

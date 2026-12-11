@@ -55,6 +55,14 @@ ThinkARKit owns the glass's truth; the app reads it and shows it.
 - **Picture on the display:** when `closesByWearer` is true, the picture stays until the
   wearer double-taps it away. Before sending, check `pictureMayShow()`; if true, ask the
   wearer to double-tap first. Call `markClosed()` once they say it is gone.
+- **Photo translation:** the glass drives. Answer each `photoReceived` with `send` for its
+  shot id, from the app's own translation server; ThinkARKit has none.
+- **Album:** the glass deletes each file once it has sent it, so the files `copyToPhone`
+  saves are the only copies. Showing or hiding the Camera app on the glass menu restarts the
+  glass.
+- **Live stream to a server:** `liveStream.frames` is H.264 and `liveStream.audio` is PCM;
+  the app sends them on to its own server. ThinkARKit has none, so add no encoder and no
+  networking to it. Reading `audio` needs the record permission.
 - **No glass:** most calls throw `operationNotPermittedInState` when no glass is connected;
   tell that apart from "not now" by checking `state.glass`. Only `takePhoto()` throws
   `glassNotConnected`.

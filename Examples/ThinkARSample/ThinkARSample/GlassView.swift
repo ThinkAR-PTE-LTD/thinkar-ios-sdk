@@ -48,10 +48,13 @@ struct GlassView: View {
                 NavigationLink { DisplayView() } label: { Label("Picture on glass", systemImage: "photo.on.rectangle") }
             }
             if has(.photo) {
-                NavigationLink { PhotoView(hasCamera: has(.camera)) } label: { Label("Photo", systemImage: "camera") }
+                NavigationLink { PhotoView(hasCamera: has(.camera), hasAlbum: has(.album)) } label: { Label("Photo", systemImage: "camera") }
             }
             if has(.liveStream) {
                 NavigationLink { LiveStreamView() } label: { Label("Live stream", systemImage: "video") }
+            }
+            if has(.photoTranslation) {
+                NavigationLink { PhotoTranslationView() } label: { Label("Photo translation", systemImage: "character.book.closed") }
             }
         }
         .disabled(!observed.state.link.isUsable)

@@ -31,7 +31,7 @@ dependencyResolutionManagement {
 ```kts
 // app/build.gradle.kts
 dependencies {
-    implementation("com.thinkar:thinkarkit-android:2.0.2")
+    implementation("com.thinkar:thinkarkit-android:2.0.3")
 }
 ```
 
@@ -50,7 +50,8 @@ ThinkARKit's manifest merges into the app's, so the app declares none of this:
 - For live video, `ACCESS_NETWORK_STATE` and `INTERNET` (granted at install; ThinkARKit
   reaches no server, the socket is to the glass on the local network).
 
-There is no `RECORD_AUDIO`.
+There is no `RECORD_AUDIO`. Only the live stream's `audio` needs it: the app declares it and
+asks for it at run time.
 
 The app still has to:
 
@@ -355,6 +356,39 @@ client.camera.startVideo() // stops at its length, or when the wearer taps
 client.camera.savePhoto() // a photo the glass keeps
 ```
 
+The Camera app on the glass menu lets the wearer take photos and videos from the glass.
+Changing it **restarts the glass** (the link drops and comes back): call it once, from a
+settings screen.
+
+```kotlin
+val camera = GlassClient.shared.camera
+if (!camera.isOnGlassMenu()) camera.showOnGlassMenu(true)
+```
+
+A glass with `ALBUM` copies what it saved (from `savePhoto()`, `startVideo()` or the wearer)
+to the phone over Wi-Fi: the glass joins a 2.4 GHz network the phone is on too, and the
+phone fetches the files. **The glass deletes each file once it has sent it**, so the files
+in the folder you pass are the only copies. `onCopied` and `progress` run on the main
+thread. Cancel the coroutine to stop: it returns what was copied so far with
+`stop == GlassAlbumCopyStop.CANCELLED`. A copy that ends early returns with the reason in
+`stop`; it throws only when it cannot start. No copy during a live stream.
+
+```kotlin
+suspend fun copyAlbum(folder: File, password: String) {
+    val album = GlassClient.shared.album
+    val counts = album.counts() // photos, videos; countUpdates follows them
+    println("${counts.photos} photos, ${counts.videos} videos")
+    val result = album.copyToPhone(
+        directory = folder,
+        network = GlassWifiNetwork("Studio", password),
+        onCopied = { file -> println("Saved ${file.file}") },
+        progress = { step -> println("${step.done} of ${step.total}") },
+    )
+    println("Copied ${result.files.size} of ${result.total}")
+    result.stop?.let { println("Stopped early: $it") }
+}
+```
+
 ## Live stream
 
 The glass joins a **2.4 GHz** Wi-Fi network and the phone, on the same network, takes the
@@ -396,6 +430,73 @@ live.setNetworkForGlassStart(GlassWifiNetwork("Studio", password))
 ```
 
 The network for a glass-started stream is in memory only: set it again after each launch.
+
+### Send the stream to the app's own server
+
+ThinkARKit sends nothing to any server: the app reads the stream and sends it on with the
+streaming library the developer picks (RTMP, WebRTC…). Add no encoder: `frames` is already
+H.264.
+
+```kotlin
+// Each video frame: H.264 (Annex-B), ready for an RTMP or WebRTC library.
+suspend fun sendVideo() {
+    GlassClient.shared.liveStream.frames.collect { frame ->
+        // Start each new connection at a keyframe: it carries the SPS and PPS.
+        val kind = if (frame.isKeyframe) "keyframe" else "frame"
+        println("${frame.data.size} bytes at ${frame.timestamp} ($kind)")
+    }
+}
+
+// The sound: 16-bit PCM. Ask for the RECORD_AUDIO permission first.
+suspend fun sendAudio() {
+    println("${GlassLiveStreamAudio.SAMPLE_RATE} Hz, ${GlassLiveStreamAudio.CHANNEL_COUNT} channel")
+    GlassClient.shared.liveStream.audio.collect { chunk ->
+        println("${chunk.pcm.size} bytes of PCM")
+    }
+}
+```
+
+- `frames`: Annex-B, a keyframe carries its SPS and PPS, no B-frames; `timestamp` is the
+  glass's clock (for spacing frames, not the time of day). Every collector gets the same
+  `data` array: read it, don't change it.
+- `audio`: 16 kHz, mono, signed 16-bit little-endian. Without the `RECORD_AUDIO` grant the flow
+  fails with `GLASS_AI_AGENT_AUDIO_PERMISSION_DENIED`.
+- Both flow only while the phase is `STREAMING`, view or no view, and do not end between
+  streams: cancel the collector to stop. A slow collector loses the oldest values, never slows
+  the view; after a gap, wait for a keyframe.
+
+## Photo translation
+
+Check `PHOTO_TRANSLATION` in `capabilities`. The wearer opens the glass's Photo Translation
+window and takes a photo; ThinkARKit hands the app the photo, the app reads and translates
+the text with **its own server**, and sends the lines back. ThinkARKit has no translator.
+
+```kotlin
+suspend fun answerPhotos() {
+    val translation = GlassClient.shared.photoTranslation
+    translation.setStatusTexts(GlassPhotoTranslationTexts(pending = "Translating…", failed = "Couldn't translate"))
+
+    translation.events.collect { event ->
+        if (event is GlassPhotoTranslationEvent.PhotoReceived) {
+            try {
+                // Your server reads the text in the JPEG and translates each line.
+                val lines = translateOnYourServer(event.photo.jpeg)
+                translation.send(lines, event.photo.shotId)
+            } catch (error: ThinkARException) {
+                println(error)
+            }
+        }
+    }
+}
+```
+
+Events: `WindowOpened`, `WindowClosed`, `PhotoReceived` (shot id, JPEG, width, height).
+`send` takes 1 to `GlassPhotoTranslation.MAX_LINES` (20) `GlassTranslatedLine`s and throws
+`INVALID_ARGUMENT` otherwise; for a photo with no text, send one line saying so. The glass
+shows the pending line as a photo arrives and the failed line after 20 seconds with no answer.
+Lines for an older shot, or after the window closed, are dropped without an error; with no
+glass connected, `send` throws `GLASS_NOT_CONNECTED`, so catch it inside `collect`. The status
+texts are English until set, need no glass, and last until the app quits.
 
 ## Errors
 
